@@ -1,0 +1,2 @@
+null stream RandomState(1001).standard_normal: tier A blocks 0, tier B blocks 0, other 3-cell fits 147
+null stream RandomState(1002).standard_normal: tier A blocks 0, tier B blocks 0, other 3-cell fits 144

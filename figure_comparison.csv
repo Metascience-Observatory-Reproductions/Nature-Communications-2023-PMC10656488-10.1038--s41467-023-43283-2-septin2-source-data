@@ -1,0 +1,8 @@
+panel,kind,plotted,file_values,agree,tolerance,result
+Fig. 1e,bar = mean of 6,28,168,22,3 px = 0.13,22 of 28 bar tops read off the image lie within 3 px (0.13 log10 cells) of the Source Data means; 56 of 168 file values reproduced; largest difference 0.30
+Fig. 5k,mean of 3 per time point,39,117,37,3 px = 0.06,37 of 39 markers read off the image lie within 3 px (0.06 FRET ratio) of the Source Data means; 26 of 39 means are of reproduced cells only; largest difference 0.13
+Fig. 7i,"violin, median and quartiles",3,75,0,2 px = 0.06,"0 of 3 plotted medians equal the file medians (+-0.06); Healthy: plotted median line 2.66, file median 1.34; without storm: plotted median line 2.66, file median 1.35; with storm: plotted median line 1.50, file median 0.76"
+Fig. 7j,scatter (Il6 vs Sept2),39,108,54,2 px,"54 of 54 file points fall on a plotted dot (+-2 px = 0.04 x, 0.02 y); 0 of 39 dot blobs have no file point; points with both coordinates reproduced 3, one 35, none 16"
+Fig. 7k,scatter (Il12b vs Sept2),42,108,54,2 px,"54 of 54 file points fall on a plotted dot (+-2 px = 0.02 x, 0.02 y); 0 of 42 dot blobs have no file point; points with both coordinates reproduced 29, one 17, none 8"
+Supplementary Fig. 4f,mean of 3 per time point,78,234,54,3 px = 0.20,54 of 78 markers read off the image lie within 3 px (0.20) of the Source Data means; 39 of 78 means are of reproduced cells only; largest difference 1.04
+Supplementary Fig. 4h,mean of 3 per time point,312,936,243,3 px,"243 of 312 markers read off the image lie within 3 px of the Source Data means; 24 of 312 means are of reproduced cells only; Tnfa 58/78 (3 px = 1.56), Il1b 59/78 (3 px = 0.47), Il6 60/78 (3 px = 2.34), Il12b 66/78 (3 px = 1.88)"
