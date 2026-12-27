@@ -2,6 +2,8 @@
 % One line per block: the block's cells, down a column or across a row, are a + b * z(draws).
 % abs() marks the blocks whose file holds |a + b*z| in some cells (only those cells; the others are
 % positive anyway). Variable names give the sheet and its first and last cell.
+% 70 cells inside these blocks do not equal the code and are not counted as reproduced
+% (rule 'miss' in block_cells.csv).
 rng(0);
 z = randn(1075, 1);
 % sheet 'fig 1d'

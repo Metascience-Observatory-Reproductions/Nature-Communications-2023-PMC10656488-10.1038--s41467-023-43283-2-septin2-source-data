@@ -5,7 +5,7 @@
 - 1,039 cells in 32 of the 123 sheets of the paper's Source Data workbook, `Source data for graphs.xlsx`, equal `a + b * z` (in a few cells `abs(a + b * z)`), where `z` is MATLAB's `randn` after `rng(0)`. They come from 154 blocks with round constants such as `20 + 5 * z` and `1.3 + 0.5 * z`, all taken from the first 1,075 draws of one stream.
 - They include the patient qRT-PCR values behind Fig. 7i–k: 55 of the 75 SEPT2 values in sheet `fig 7i` (healthy individuals 20 of 21, patients without cytokine storm 28 of 29, patients with cytokine storm 7 of 25). They also include per-mouse ELISA, flow cytometry, FRET and qRT-PCR values in Figs. 1–6 and Supplementary Figs. 1, 4, 6, 8, 9, 11 and 12.
 - The paper presents these values as measurements ("Source data are provided with this paper.") and does not say that any were simulated.
-- The stream is restarted in many sheets: draws 1–48 make both `fig 1d` (`20 + 5 * z`) and `fig 6e` (`25 + 5 * z`), so every one of the 48 values in `fig 6e` is the `fig 1d` value plus 5. The same patient values appear again in `fig 7j`, `fig 7k`, `fig s12m` and `fig s12o`.
+- The stream is restarted in many sheets: draws 1–48 make both `fig 1d` (`20 + 5 * z`) and `fig 6e` (`25 + 5 * z`), so the 48 values in `fig 6e` B2:M5 (its two HSPA5 WT groups) are the `fig 1d` values plus 5. The same patient values appear again in `fig 7j`, `fig 7k`, `fig s12m` and `fig s12o`.
 - The Fig. 7j and 7k scatter plots show the file's values point for point. The Fig. 7i violins have medians about twice the file's medians.
 
 ## Paper
@@ -119,6 +119,8 @@ The program below makes every reproduced block. There is one line per block, in 
 % One line per block: the block's cells, down a column or across a row, are a + b * z(draws).
 % abs() marks the blocks whose file holds |a + b*z| in some cells (only those cells; the others are
 % positive anyway). Variable names give the sheet and its first and last cell.
+% 70 cells inside these blocks do not equal the code and are not counted as reproduced
+% (rule 'miss' in block_cells.csv).
 rng(0);
 z = randn(1075, 1);
 % sheet 'fig 1d'
@@ -149,7 +151,7 @@ fig_2g_R2_R4 = 75 + 35 * z(209:211);
 % sheet 'fig 2h'
 fig_2h_H3_L3 = 25 + 5 * z(271:275);
 fig_2h_H5_M5 = 25 + 6 * z(439:444);
-% first 34 of 192 lines; the full program is generate.m
+% first 36 of 194 lines; the full program is generate.m
 ```
 
 - **Distributions.** Every block is a normal sample, `a + b * z`: a round mean `a` (0.75 to 1500) plus a round standard deviation `b` (0.2 to 200) times draws `z` of MATLAB's `randn`. The constants mostly have one or two decimals; one sheet, `fig s11d`, uses `21.63 + 7.22 * z`. Most cells hold the result rounded to 4 decimals (889 of 1,039). Others have 2, 3 or 5 decimals, and 13 cells carry 11 or 12 decimals. In five blocks some cells hold `abs(a + b * z)` where `a + b * z` is negative. These include the healthy individuals in `fig 7i` and the Il12b column of `fig 7k`.
@@ -241,7 +243,7 @@ From `python checks.py`:
 3. **Draw reuse.** 410 distinct draws supply the 1,039 cells. 188 draws are used in two or more sheets.
 4. **Patient groups.** The `fig 7i` columns hold 21, 29 and 25 values, as the legend's n, each starting with 1. The male and female columns of `fig s12m` hold the same values as the three `fig 7i` columns, in order.
 5. **Fig. 7j–k statistics.** Spearman correlations recomputed from the file equal the printed ones: r = -0.3165, p = 0.0197 (7j) and r = -0.2834, p = 0.0378 (7k).
-6. **Fig. 7i statistics.** Mann–Whitney tests on the file give exact p = 0.9379, 0.0083 and 0.0008 (normal approximation 0.9295, 0.0090, 0.0010). The figure prints p = 0.9263, 0.0079 and 0.0007.
+6. **Fig. 7i statistics.** An exact Mann–Whitney test on the file that allows for ties (each group starts with the normalising 1) gives p = 0.9263, 0.0079 and 0.0007, the values the figure prints. SciPy's exact test, which ignores ties, gives 0.9379, 0.0083 and 0.0008, and the normal approximation 0.9295, 0.0090 and 0.0010.
 7. **Cells inside blocks that differ.** 70 cells sit inside a block but do not equal the recipe. 50 of them differ from it by a whole number, for example `fig 4d` L2 = 930.022611968696, which is the recipe plus 400.00000. 3 differ by one unit in the last digit, and 17 by other amounts.
 8. **Screen of the unexplained patient columns.** `rngdetect` 0.6.1 screened `fig 7i` C3:C26 and `fig 7j` A3:A55 against its index of 34,246 streams. Its only hit was `fig 7i` C5:C11, `rng(0)` draws 138–144 with 0.75 + 0.375 z, a run already inside the `fig 7i` C3:C11 block.
 
@@ -249,7 +251,7 @@ From `python checks.py`:
 
 - **Most of the workbook.** 91 sheets, and many cells of the 32 sheets with blocks, are not reproduced. Examples are 18 of the 25 with-storm values in `fig 7i` column C (C12:C26, C4 and C10, and the leading 1) and the Il6 column of `fig 7j` (A3:A55, except two three-cell runs).
 - **The 70 cells inside blocks that differ from the recipe** (observation 7). Most of them differ by a whole number (+3, −400, +60). Possible explanations are that a constant was added to some cells after generation, or that those cells were edited by hand.
-- **Fig. 7i.** The published violins sit about twice as high as the file's values (medians 2.66, 2.66, 1.50 against 1.34, 1.35, 0.76). The same values appear at the file's positions in Fig. 7j–k. The printed Mann–Whitney p values (0.9263, 0.0079, 0.0007) equal neither the exact nor the approximate p from the file.
+- **Fig. 7i.** The published violins sit about twice as high as the file's values (medians 2.66, 2.66, 1.50 against 1.34, 1.35, 0.76). The same values appear at the file's positions in Fig. 7j–k. The printed Mann–Whitney p values (0.9263, 0.0079, 0.0007) do follow from the file's values (observation 6).
 - **175 three-cell runs** fit `a + b * z` with round constants but are not claimed. The null streams give about 145 such fits, so most of them may be chance.
 
 ## Open checks
@@ -271,7 +273,7 @@ From `python checks.py`:
 - `rng(0)` sets MATLAB's Mersenne Twister (MT19937) to seed 5489, the same state as `rng('default')`. `randn` then uses a 256-layer ziggurat on that stream's 32-bit words. `matlab_randn.py` and `zig_randn_from_state.m` implement this, and `mt19937_seed5489_state.txt` holds MATLAB's 625-word starting state for Octave.
 - `find_blocks.py` fits `a + b * z` to every run of three neighbouring cells, down columns and across rows, at every stream position 1–1,997. It keeps fits whose `a` and `b` round to 0–3 decimals and extends each fit along its column or row, allowing one differing cell. A cell counts as reproduced when it equals the generated value to half a unit of its last printed digit (never looser than the block's precision). Blocks need at least four plain matches, or three plus the constants of a longer block in the same sheet.
 - `compare.csv` gives the draw as a 0-based index (draw 0 is MATLAB's first `randn` value).
-- The "Generator details" table and `rngdetect_replay_kit/` also count stream positions from 0, one less than the 1-based draws in the rest of this README. The kit covers the 421 cells of the original screen, all of which are among the 1,039 cells here.
+- The "Generator details" table and `rngdetect_replay_kit/` also count stream positions from 0, one less than the 1-based draws in the rest of this README. The kit covers the 426 cells of the original screen, all of which are among the 1,039 cells here.
 
 ## About this reproduction
 

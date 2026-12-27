@@ -102,12 +102,30 @@ for sh, lab in (("fig 7j", "r = -0.3165, p = 0.0197"), ("fig 7k", "r = -0.2834, 
     r = stats.spearmanr(x, y)
     print(f"   {sh}: n = {len(x)}, Spearman r = {r.statistic:.4f}, p = {r.pvalue:.4f}  (printed: {lab})")
 
+def exact_mw_ties(x, y):
+    """Exact two-sided Mann-Whitney p that allows for ties: the permutation distribution of the
+    midrank sum of x, counted over all ways to choose len(x) of the pooled values."""
+    r2 = (2 * stats.rankdata(np.concatenate([x, y]))).astype(int)  # doubled midranks are integers
+    n1 = len(x)
+    dp = [defaultdict(int) for _ in range(n1 + 1)]
+    dp[0][0] = 1
+    for r in r2:
+        for k in range(n1 - 1, -1, -1):
+            for s, c in list(dp[k].items()):
+                dp[k + 1][s + r] += c
+    mean = n1 * (len(r2) + 1)
+    dev = abs(int(r2[:n1].sum()) - mean)
+    return sum(c for s, c in dp[n1].items() if abs(s - mean) >= dev) / sum(dp[n1].values())
+
+
 obs("Fig. 7i statistics recomputed from the file (caption: Mann-Whitney U test, two-sided)")
 printed = {"healthy vs without": "0.9263", "healthy vs with": "0.0079", "without vs with": "0.0007"}
 for (lab, (x, y)) in zip(printed, ((h, wo), (h, w), (wo, w))):
     pe = stats.mannwhitneyu(x, y, method="exact").pvalue
     pa = stats.mannwhitneyu(x, y, method="asymptotic").pvalue
-    print(f"   {lab}: exact p = {pe:.4f}, normal approximation p = {pa:.4f}  (printed p = {printed[lab]})")
+    pt = exact_mw_ties(x, y)
+    print(f"   {lab}: exact p with ties = {pt:.4f}, exact p ignoring ties = {pe:.4f}, "
+          f"normal approximation p = {pa:.4f}  (printed p = {printed[lab]})")
 for lab, x in (("healthy", h), ("without", wo), ("with", w)):
     q = np.percentile(x, [25, 50, 75])
     print(f"   {lab}: file quartiles {q[0]:.3f} / median {q[1]:.3f} / {q[2]:.3f}; range {x.min():.3f}-{x.max():.3f}")

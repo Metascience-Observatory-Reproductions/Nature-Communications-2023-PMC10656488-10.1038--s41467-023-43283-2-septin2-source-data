@@ -25,11 +25,14 @@ def sheet_key(s):
 
 
 ndraw = max(int(b["last_draw"]) for b in blocks) + 1
+nmiss = sum(c["rule"] == "miss" for b in blocks for c in bcells[b["block"]])
 lines = [
     "% Source Data cells of Fu et al. (2023), Nat. Commun. 14, 7441, that equal MATLAB's randn after rng(0).",
     "% One line per block: the block's cells, down a column or across a row, are a + b * z(draws).",
     "% abs() marks the blocks whose file holds |a + b*z| in some cells (only those cells; the others are",
     "% positive anyway). Variable names give the sheet and its first and last cell.",
+    f"% {nmiss} cells inside these blocks do not equal the code and are not counted as reproduced",
+    "% (rule 'miss' in block_cells.csv).",
     "rng(0);",
     f"z = randn({ndraw}, 1);",
 ]
